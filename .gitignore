@@ -1,0 +1,37 @@
+# Compiled output & Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Environment & secrets
+.env
+*.local.properties
+*.pem
+*.key
+
+# Runtime data & logs
+data/
+uploads/
+logs/
+*.log
+*.mv.db
+*.trace.db
+
+# Node (if used for tooling)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Personal academic submission report (contains student ID/name)
+docs/report/BAO_CAO_WEBSOCKET_LOCAL.md
+docs/report/*.docx
+docs/report/*.pdf

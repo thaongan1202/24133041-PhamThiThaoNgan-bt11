@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/supportflow}
+    driver-class-name: org.postgresql.Driver
+    username: ${POSTGRES_USER:supportflow}
+    password: ${POSTGRES_PASSWORD:supportflow_dev_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  h2:
+    console:
+      enabled: false
+  thymeleaf:
+    cache: true
