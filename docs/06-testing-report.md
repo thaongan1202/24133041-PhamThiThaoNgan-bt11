@@ -1,6 +1,6 @@
-# Báo cáo kiểm thử thực tế (Testing Report) – SupportFlow
+# Báo cáo kiểm thử (Testing Report) – SupportFlow
 
-> **Trung thực tuyệt đối:** Mọi trạng thái `PASS` đều có bằng chứng chạy thực tế từ Maven Surefire, `curl`, hoặc Chrome headless CDP (0 console errors).
+Tổng hợp kết quả kiểm thử tự động (Maven Surefire), kiểm tra endpoint bằng `curl` và xác minh giao diện trên Chrome headless.
 
 ## 1. Kết quả kiểm thử tự động & runtime
 

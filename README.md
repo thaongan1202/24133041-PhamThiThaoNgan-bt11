@@ -138,8 +138,7 @@ Chi tiết: [`docs/06-testing-report.md`](docs/06-testing-report.md).
 - [`docs/06-testing-report.md`](docs/06-testing-report.md) – Báo cáo kiểm thử thực tế
 - [`docs/07-api-documentation.md`](docs/07-api-documentation.md) – REST API & STOMP destinations
 - [`docs/08-installation-guide.md`](docs/08-installation-guide.md) – Cài đặt macOS/Windows/Docker
-- [`docs/09-demo-guide.md`](docs/09-demo-guide.md) – Kịch bản demo 3 phút & 5 phút
-- [`docs/10-oral-exam-questions.md`](docs/10-oral-exam-questions.md) – 32 câu hỏi vấn đáp ôn thi
+- [`docs/09-demo-guide.md`](docs/09-demo-guide.md) – Hướng dẫn chạy demo
 - [`docs/references.md`](docs/references.md) – Tài liệu tham khảo chính thức
 
 ---
