@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <title>SupportFlow Store – Mua sắm &amp; Hỗ trợ trực tuyến</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="flex items-center gap-3">
+        <div class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div>
+            <div class="fw-700">SupportFlow Store</div>
+            <div class="topbar-hide-mobile text-xs text-muted">Thiết bị công nghệ &amp; phụ kiện chính hãng</div>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        <a th:if="${currentRole == 'AGENT' or currentRole == 'ADMIN'}" th:href="@{/agent}" class="btn btn-secondary btn-sm">Agent Dashboard</a>
+        <a th:if="${currentRole == 'ADMIN'}" th:href="@{/admin}" class="btn btn-secondary btn-sm">Admin</a>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="SupportFlow.toggleTheme()" title="Sáng/Tối">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>
+        </button>
+        <div class="avatar avatar-sm" th:style="'background:' + ${currentAvatarColor}" th:text="${#strings.substring(currentFullName,0,1)}">K</div>
+        <span class="text-sm fw-600 topbar-hide-mobile" th:text="${currentFullName}">Khách hàng</span>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-secondary btn-sm">Đăng xuất</button>
+        </form>
+    </div>
+</header>
+
+<section class="store-hero">
+    <div class="hero-banner">
+        <div style="max-width: 600px;">
+            <span class="badge badge-active" style="margin-bottom: 10px;">Hỗ trợ trực tuyến qua WebSocket</span>
+            <h1 style="margin: 0 0 8px; font-size: 28px; line-height: 1.2;">Cần tư vấn đơn hàng hoặc sản phẩm?</h1>
+            <p class="text-muted" style="margin: 0 0 18px;">
+                Nhấn vào nút chat góc dưới bên phải để trò chuyện trực tiếp theo thời gian thực với đội ngũ chăm sóc khách hàng của SupportFlow.
+            </p>
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('chat-launcher').click()">
+                Bắt đầu chat hỗ trợ ngay
+            </button>
+        </div>
+        <div class="text-sm text-muted" style="background: var(--bg); padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); min-width: 220px;">
+            <div class="fw-600" style="color: var(--text); margin-bottom: 6px;">Trạng thái hệ thống</div>
+            <div>• Kết nối WebSocket / STOMP</div>
+            <div>• Lịch sử lưu trữ bền vững</div>
+            <div>• Bảo mật kênh chat riêng tư</div>
+        </div>
+    </div>
+</section>
+
+<section class="trust-strip">
+    <div class="trust-item">
+        <div class="trust-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div>
+            <div class="fw-600 text-sm">Phản hồi real-time</div>
+            <div class="text-xs text-muted">Full-duplex WebSocket &amp; STOMP 1.2</div>
+        </div>
+    </div>
+    <div class="trust-item">
+        <div class="trust-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+            <div class="fw-600 text-sm">Bảo mật &amp; riêng tư</div>
+            <div class="text-xs text-muted">Kênh /user/queue tách biệt từng khách</div>
+        </div>
+    </div>
+    <div class="trust-item">
+        <div class="trust-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div>
+            <div class="fw-600 text-sm">Lưu trữ bền vững</div>
+            <div class="text-xs text-muted">Không mất tin khi tải lại trang</div>
+        </div>
+    </div>
+</section>
+
+<section class="product-grid">
+    <article class="product-card">
+        <div class="product-thumb tint-indigo">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </div>
+        <div class="product-body">
+            <span class="product-tag">Âm thanh</span>
+            <div class="fw-700">Tai nghe Studio Pro ANC</div>
+            <div class="text-sm text-muted">Chống ồn chủ động, pin 40 giờ, bảo hành 12 tháng.</div>
+            <div class="flex items-center justify-between" style="margin-top: auto; padding-top: 10px;">
+                <span class="product-price tabular-nums">2.490.000₫</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openSupportForProduct('Tai nghe Studio Pro ANC')">Hỏi tư vấn</button>
+            </div>
+        </div>
+    </article>
+
+    <article class="product-card">
+        <div class="product-thumb tint-sky">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+        </div>
+        <div class="product-body">
+            <span class="product-tag">Bàn phím</span>
+            <div class="fw-700">Bàn phím cơ Flow75 Wireless</div>
+            <div class="text-sm text-muted">Layout 75%, hot-swap, kết nối 3 chế độ.</div>
+            <div class="flex items-center justify-between" style="margin-top: auto; padding-top: 10px;">
+                <span class="product-price tabular-nums">1.850.000₫</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openSupportForProduct('Bàn phím cơ Flow75 Wireless')">Hỏi tư vấn</button>
+            </div>
+        </div>
+    </article>
+
+    <article class="product-card">
+        <div class="product-thumb tint-emerald">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="product-body">
+            <span class="product-tag">Màn hình</span>
+            <div class="fw-700">Màn hình 27" IPS 2K 144Hz</div>
+            <div class="text-sm text-muted">Chuẩn màu 99% sRGB, cổng USB-C 65W.</div>
+            <div class="flex items-center justify-between" style="margin-top: auto; padding-top: 10px;">
+                <span class="product-price tabular-nums">5.990.000₫</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openSupportForProduct('Màn hình 27 IPS 2K 144Hz')">Hỏi tư vấn</button>
+            </div>
+        </div>
+    </article>
+
+    <article class="product-card">
+        <div class="product-thumb tint-amber">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>
+        </div>
+        <div class="product-body">
+            <span class="product-tag">Phụ kiện</span>
+            <div class="fw-700">Chuột không dây Ergo Lite</div>
+            <div class="text-sm text-muted">Siêu nhẹ 58g, cảm biến 26.000 DPI, sạc nhanh.</div>
+            <div class="flex items-center justify-between" style="margin-top: auto; padding-top: 10px;">
+                <span class="product-price tabular-nums">1.190.000₫</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openSupportForProduct('Chuột không dây Ergo Lite')">Hỏi tư vấn</button>
+            </div>
+        </div>
+    </article>
+</section>
+
+<!-- Floating Chat Launcher -->
+<button type="button" id="chat-launcher" class="chat-launcher" aria-label="Mở cửa sổ chat hỗ trợ">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span id="launcher-badge" class="chat-launcher-badge hidden">0</span>
+</button>
+
+<!-- Floating Chat Popup -->
+<div id="chat-widget" class="chat-widget hidden" role="dialog" aria-label="Hỗ trợ trực tuyến">
+    <div class="chat-widget-header">
+        <div class="flex items-center gap-2" style="min-width: 0;">
+            <button type="button" id="cw-back-btn" class="btn btn-ghost btn-icon hidden" style="color:#fff;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div style="min-width: 0;">
+                <div id="cw-header-title" class="fw-700 truncate" style="font-size: 14.5px;">Hỗ trợ SupportFlow</div>
+                <div id="cw-agent-status" class="text-xs truncate" style="opacity: 0.9;">Đang kiểm tra...</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-1">
+            <span id="cw-conn-pill" class="conn-pill reconnecting" style="font-size:11px; padding:2px 7px;">
+                <span class="conn-dot"></span><span class="conn-label">Đang kết nối</span>
+            </span>
+            <button type="button" id="cw-close-conv-btn" class="btn btn-ghost btn-sm hidden" style="color:#fff; padding:4px 8px;">Kết thúc</button>
+            <button type="button" id="cw-minimize-btn" class="btn btn-ghost btn-icon" style="color:#fff;" title="Thu nhỏ">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- View: Conversation List -->
+    <div id="cw-view-list" class="flex-col" style="flex:1; overflow:hidden;">
+        <div id="cw-conv-list" class="chat-widget-body"></div>
+        <div style="padding: 12px; border-top: 1px solid var(--border); background: var(--surface);">
+            <button type="button" id="cw-new-btn" class="btn btn-primary" style="width: 100%;">+ Tạo cuộc hội thoại mới</button>
+        </div>
+    </div>
+
+    <!-- View: New Conversation -->
+    <div id="cw-view-new" class="chat-widget-body hidden">
+        <form id="cw-new-form" style="background: var(--surface); padding: 14px; border-radius: 12px; border: 1px solid var(--border);">
+            <div class="form-group">
+                <label class="form-label" for="cw-subject">Chủ đề cần hỗ trợ *</label>
+                <input class="input" id="cw-subject" required maxlength="160" placeholder="vd: Kiểm tra tình trạng đơn hàng #DH1024">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cw-order-code">Mã đơn hàng (tùy chọn)</label>
+                <input class="input" id="cw-order-code" maxlength="40" placeholder="vd: #DH1024">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cw-first-msg">Nội dung tin nhắn *</label>
+                <textarea class="textarea" id="cw-first-msg" rows="4" required maxlength="2000" placeholder="Chào bạn, mình muốn kiểm tra tình trạng đơn hàng..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Bắt đầu trò chuyện</button>
+        </form>
+    </div>
+
+    <!-- View: Active Chat -->
+    <div id="cw-view-chat" class="flex-col hidden" style="flex:1; overflow:hidden;">
+        <div style="padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);">
+            <div id="cw-chat-title" class="fw-600 text-sm truncate"></div>
+            <div id="cw-chat-subtitle" class="text-xs text-muted"></div>
+        </div>
+        <div style="text-align: center; padding-top: 6px; background: var(--bg);">
+            <button type="button" id="cw-load-more" class="btn btn-secondary btn-sm hidden">Tải thêm tin nhắn cũ</button>
+        </div>
+        <div id="cw-messages" class="chat-widget-body"></div>
+        <div id="cw-typing" class="typing-bar" style="background: var(--bg); padding-left: 14px;"></div>
+
+        <div id="cw-composer-wrap" class="composer" style="padding: 10px 12px;">
+            <div id="cw-emoji-panel" class="emoji-grid hidden"></div>
+            <input type="file" id="cw-file-input" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+            <div class="composer-box">
+                <button type="button" id="cw-emoji-btn" class="btn btn-ghost btn-icon" title="Emoji">😊</button>
+                <button type="button" id="cw-upload-btn" class="btn btn-ghost btn-icon" title="Gửi hình ảnh">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </button>
+                <textarea id="cw-msg-input" class="composer-input" rows="1" maxlength="2000" placeholder="Nhập tin nhắn... (Enter gửi)"></textarea>
+                <button type="button" id="cw-send-btn" class="btn btn-primary btn-sm" style="height: 40px;">Gửi</button>
+            </div>
+        </div>
+
+        <div id="cw-closed-banner" class="hidden" style="padding: 12px; background: var(--surface); border-top: 1px solid var(--border); text-align: center;">
+            <div class="text-xs text-muted" style="margin-bottom: 6px;">Cuộc hội thoại đã kết thúc.</div>
+            <div id="cw-rating-box"></div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    window.SF_USER = {
+        id: /*[[${currentUserId}]]*/ 0,
+        username: /*[[${currentUsername}]]*/ '',
+        fullName: /*[[${currentFullName}]]*/ '',
+        role: /*[[${currentRole}]]*/ 'CUSTOMER'
+    };
+</script>
+<script th:src="@{/vendor/stomp.umd.min.js}"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/customer-widget.js}"></script>
+</body>
+</html>

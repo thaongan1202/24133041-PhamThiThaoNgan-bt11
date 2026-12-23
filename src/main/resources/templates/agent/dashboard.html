@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <title>Agent Dashboard – SupportFlow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="flex items-center gap-3">
+        <div class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="fw-700">SupportFlow Agent</span>
+            <span id="ag-waiting-count" class="badge badge-waiting hidden">0</span>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        <span id="ag-conn-pill" class="conn-pill reconnecting">
+            <span class="conn-dot"></span><span class="conn-label">Đang kết nối...</span>
+        </span>
+        <a th:if="${currentRole == 'ADMIN'}" th:href="@{/admin}" class="btn btn-secondary btn-sm">Admin</a>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="SupportFlow.toggleTheme()" title="Sáng/Tối">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>
+        </button>
+        <div class="avatar avatar-sm" th:style="'background:' + ${currentAvatarColor}" th:text="${#strings.substring(currentFullName,0,1)}">A</div>
+        <span class="text-sm fw-600 topbar-hide-mobile" th:text="${currentFullName}">Agent</span>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-secondary btn-sm">Đăng xuất</button>
+        </form>
+    </div>
+</header>
+
+<div id="agent-shell" class="agent-shell">
+    <!-- Column 1: Conversation Sidebar -->
+    <aside class="agent-sidebar">
+        <div class="sidebar-header">
+            <input type="search" id="ag-search" class="input" placeholder="Tìm khách hàng, chủ đề, #mã đơn...">
+            <div class="filter-tabs">
+                <button type="button" class="filter-tab active" data-status="ALL">Tất cả</button>
+                <button type="button" class="filter-tab" data-status="WAITING">Đang chờ</button>
+                <button type="button" class="filter-tab" data-status="ACTIVE">Đang xử lý</button>
+                <button type="button" class="filter-tab" data-status="CLOSED">Đã đóng</button>
+            </div>
+        </div>
+        <div id="ag-conv-list" class="conv-list">
+            <div class="empty-state text-sm">Đang tải danh sách...</div>
+        </div>
+    </aside>
+
+    <!-- Column 2: Chat Workspace -->
+    <main class="chat-workspace">
+        <div id="ag-empty" class="empty-state">
+            <div class="brand-mark" style="width: 48px; height: 48px; opacity: 0.9;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="fw-700" style="font-size: 16px; color: var(--text);">Chọn một cuộc hội thoại</div>
+            <div class="text-sm">Các yêu cầu hỗ trợ mới sẽ tự động xuất hiện theo thời gian thực qua WebSocket.</div>
+        </div>
+
+        <div id="ag-workspace-active" class="flex-col hidden" style="flex:1; overflow:hidden;">
+            <div class="workspace-header">
+                <div class="flex items-center gap-2" style="min-width: 0;">
+                    <button type="button" id="ag-mobile-back" class="btn btn-ghost btn-icon mobile-only-btn" aria-label="Quay lại danh sách">←</button>
+                    <div style="min-width: 0;">
+                        <div class="flex items-center gap-2">
+                            <span id="ag-ws-title" class="fw-700 truncate"></span>
+                            <span id="ag-ws-status" class="badge badge-waiting"></span>
+                        </div>
+                        <div id="ag-ws-subtitle" class="text-xs text-muted truncate"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="ag-accept-btn" class="btn btn-success btn-sm hidden">Nhận hỗ trợ</button>
+                    <button type="button" id="ag-export-btn" class="btn btn-secondary btn-sm">Xuất file</button>
+                    <button type="button" id="ag-close-btn" class="btn btn-danger btn-sm hidden">Kết thúc</button>
+                </div>
+            </div>
+
+            <div style="text-align: center; padding-top: 8px;">
+                <button type="button" id="ag-load-more" class="btn btn-secondary btn-sm hidden">Tải thêm tin nhắn cũ</button>
+            </div>
+            <div id="ag-messages" class="messages-scroll"></div>
+            <div id="ag-typing" class="typing-bar"></div>
+
+            <div id="ag-accept-notice" class="hidden" style="padding: 12px 20px; background: var(--warning-soft); border-top: 1px solid var(--border); text-align: center; font-size: 13px;">
+                Cuộc hội thoại đang ở hàng đợi. Nhấn <strong>Nhận hỗ trợ</strong> để bắt đầu trả lời khách hàng (chống nhận trùng tự động).
+            </div>
+
+            <div id="ag-closed-notice" class="hidden text-muted" style="padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--border); text-align: center; font-size: 13px;">
+                Cuộc hội thoại đã kết thúc. Không thể gửi thêm tin nhắn.
+            </div>
+
+            <div id="ag-composer-wrap" class="composer hidden">
+                <div id="ag-qr-popover" class="popover hidden"></div>
+                <div id="ag-emoji-panel" class="emoji-grid hidden"></div>
+                <input type="file" id="ag-file-input" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                <div class="composer-box">
+                    <button type="button" id="ag-qr-btn" class="btn btn-secondary btn-sm" title="Phản hồi nhanh (Canned Responses)">Mẫu trả lời</button>
+                    <button type="button" id="ag-emoji-btn" class="btn btn-ghost btn-icon" title="Emoji">😊</button>
+                    <button type="button" id="ag-upload-btn" class="btn btn-ghost btn-icon" title="Gửi hình ảnh">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </button>
+                    <textarea id="ag-msg-input" class="composer-input" rows="1" maxlength="2000" placeholder="Nhập phản hồi... (Enter gửi, Shift+Enter xuống dòng)"></textarea>
+                    <button type="button" id="ag-send-btn" class="btn btn-primary" style="height: 40px;">Gửi</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Column 3: Customer Information Panel -->
+    <aside id="ag-info-panel" class="info-panel">
+        <div class="empty-state text-sm">Chọn cuộc hội thoại để xem chi tiết khách hàng.</div>
+    </aside>
+</div>
+
+<script th:inline="javascript">
+    window.SF_USER = {
+        id: /*[[${currentUserId}]]*/ 0,
+        username: /*[[${currentUsername}]]*/ '',
+        fullName: /*[[${currentFullName}]]*/ '',
+        role: /*[[${currentRole}]]*/ 'AGENT'
+    };
+</script>
+<script th:src="@{/vendor/stomp.umd.min.js}"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/agent-dashboard.js}"></script>
+</body>
+</html>

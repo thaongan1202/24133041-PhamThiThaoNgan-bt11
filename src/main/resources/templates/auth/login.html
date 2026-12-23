@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập – SupportFlow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-split-page">
+<div class="auth-split">
+    <!-- Left Visual Showcase Panel -->
+    <aside class="auth-showcase">
+        <div>
+            <div class="flex items-center gap-2">
+                <div class="brand-mark" style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <span class="fw-700" style="font-size: 18px; letter-spacing: -0.02em;">SupportFlow</span>
+            </div>
+            <h2 style="margin: 26px 0 8px; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em;">
+                Hỗ trợ khách hàng tức thì trên nền WebSocket &amp; STOMP.
+            </h2>
+            <p style="margin: 0; font-size: 13.5px; color: rgba(255,255,255,0.8);">
+                Kênh trò chuyện hai chiều full-duplex, bảo mật từng frame và lưu trữ bền vững.
+            </p>
+
+            <div class="showcase-preview" aria-hidden="true">
+                <div class="flex items-center justify-between" style="font-size: 11.5px; color: rgba(255,255,255,0.85);">
+                    <span class="fw-600">● Kết nối WS/STOMP 1.2</span>
+                    <span>Đơn #DH1024</span>
+                </div>
+                <div class="preview-bubble in">Chào shop, mình muốn kiểm tra trạng thái đơn hàng #DH1024 ạ.</div>
+                <div class="preview-bubble out">Chào bạn! Mình đã tiếp nhận và đang kiểm tra ngay nhé ✓✓</div>
+            </div>
+        </div>
+
+        <div class="showcase-bullets">
+            <div class="showcase-bullet"><span>✓</span><span>Private queue riêng tư cho từng khách hàng</span></div>
+            <div class="showcase-bullet"><span>✓</span><span>Atomic accept chống 2 nhân viên nhận trùng</span></div>
+            <div class="showcase-bullet"><span>✓</span><span>Heartbeat, auto-reconnect &amp; đồng bộ tin bị lỡ</span></div>
+        </div>
+    </aside>
+
+    <!-- Right Form Panel -->
+    <main class="auth-form-panel">
+        <div class="flex items-center justify-between" style="margin-bottom: 18px;">
+            <div>
+                <h1 style="margin: 0 0 3px; font-size: 22px; letter-spacing: -0.02em;">Đăng nhập</h1>
+                <p class="text-muted text-sm" style="margin: 0;">Truy cập cửa hàng hoặc bảng điều khiển CSKH.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-icon" onclick="SupportFlow.toggleTheme()" title="Đổi giao diện Sáng/Tối">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>
+            </button>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">Tên đăng nhập hoặc mật khẩu không đúng (hoặc tài khoản đã bị khóa).</div>
+        <div th:if="${param.logout}" class="alert alert-success">Bạn đã đăng xuất thành công.</div>
+
+        <form th:action="@{/login}" method="post" id="login-form">
+            <div class="form-group">
+                <label class="form-label" for="username">Tên đăng nhập</label>
+                <input class="input" type="text" id="username" name="username" required autofocus autocomplete="username" placeholder="vd: customer1 hoặc agent1">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <input class="input" type="password" id="password" name="password" required autocomplete="current-password" placeholder="Nhập mật khẩu">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px 14px; font-size: 14px;">Đăng nhập</button>
+        </form>
+
+        <div class="text-sm text-muted" style="text-align: center; margin-top: 14px;">
+            Chưa có tài khoản khách hàng? <a th:href="@{/register}" class="fw-600">Đăng ký ngay</a>
+        </div>
+
+        <div class="demo-accounts">
+            <div class="text-xs fw-600 text-muted" style="text-transform: uppercase; letter-spacing: 0.04em;">Điền nhanh tài khoản demo (local)</div>
+            <div class="demo-grid">
+                <button type="button" class="demo-chip" onclick="fillDemo('customer1','customer123')">
+                    <div class="fw-600">Khách hàng 1</div>
+                    <div class="text-muted">customer1 / customer123</div>
+                </button>
+                <button type="button" class="demo-chip" onclick="fillDemo('customer2','customer123')">
+                    <div class="fw-600">Khách hàng 2</div>
+                    <div class="text-muted">customer2 / customer123</div>
+                </button>
+                <button type="button" class="demo-chip" onclick="fillDemo('agent1','agent123')">
+                    <div class="fw-600">Nhân viên CSKH 1</div>
+                    <div class="text-muted">agent1 / agent123</div>
+                </button>
+                <button type="button" class="demo-chip" onclick="fillDemo('agent2','agent123')">
+                    <div class="fw-600">Nhân viên CSKH 2</div>
+                    <div class="text-muted">agent2 / agent123</div>
+                </button>
+            </div>
+            <button type="button" class="demo-chip" style="width: 100%; margin-top: 8px;" onclick="fillDemo('admin','admin123')">
+                <span class="fw-600">Quản trị viên (Admin):</span> <span class="text-muted">admin / admin123</span>
+            </button>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/common.js}"></script>
+<script>
+    function fillDemo(u, p) {
+        document.getElementById('username').value = u;
+        document.getElementById('password').value = p;
+    }
+</script>
+</body>
+</html>

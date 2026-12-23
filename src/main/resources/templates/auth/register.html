@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <title>Đăng ký khách hàng – SupportFlow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card">
+    <div class="flex items-center gap-2" style="margin-bottom: 18px;">
+        <div class="brand-mark">SF</div>
+        <div>
+            <div class="fw-700" style="font-size: 16px;">SupportFlow</div>
+            <div class="text-xs text-muted">Tạo tài khoản khách hàng mới</div>
+        </div>
+    </div>
+
+    <div id="reg-alert" class="alert alert-error hidden"></div>
+
+    <form id="register-form">
+        <div class="form-group">
+            <label class="form-label" for="fullName">Họ và tên</label>
+            <input class="input" id="fullName" required placeholder="Nguyễn Văn A">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="username">Tên đăng nhập</label>
+            <input class="input" id="username" required pattern="^[a-zA-Z0-9._-]{3,32}$" placeholder="nguyenvana">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input class="input" type="email" id="email" required placeholder="email@example.com">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="phone">Số điện thoại (tùy chọn)</label>
+            <input class="input" id="phone" placeholder="0901234567">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
+            <input class="input" type="password" id="password" minlength="6" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">Đăng ký tài khoản</button>
+    </form>
+
+    <div class="text-sm text-muted" style="text-align: center; margin-top: 14px;">
+        Đã có tài khoản? <a th:href="@{/login}" class="fw-600">Đăng nhập</a>
+    </div>
+    <p class="text-xs text-muted" style="text-align: center; margin-top: 10px;">
+        Tài khoản tự đăng ký luôn được cấp quyền Khách hàng (CUSTOMER).
+    </p>
+</div>
+
+<script th:src="@{/js/common.js}"></script>
+<script>
+    document.getElementById('register-form').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const alertEl = document.getElementById('reg-alert');
+        alertEl.classList.add('hidden');
+        try {
+            await SupportFlow.apiFetch('/api/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    fullName: document.getElementById('fullName').value.trim(),
+                    username: document.getElementById('username').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    phone: document.getElementById('phone').value.trim() || null,
+                    password: document.getElementById('password').value
+                })
+            });
+            alertEl.className = 'alert alert-success';
+            alertEl.textContent = 'Đăng ký thành công! Đang chuyển tới trang đăng nhập...';
+            alertEl.classList.remove('hidden');
+            setTimeout(() => window.location.href = '/login', 1200);
+        } catch (e) {
+            alertEl.className = 'alert alert-error';
+            alertEl.textContent = e.message;
+            alertEl.classList.remove('hidden');
+        }
+    });
+</script>
+</body>
+</html>
