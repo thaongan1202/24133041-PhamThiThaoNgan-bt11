@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:supportflow_test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+app:
+  websocket:
+    allowed-origins: http://localhost:*,http://127.0.0.1:*
+  seed:
+    demo-data: true
+  upload:
+    dir: ./target/test-uploads
